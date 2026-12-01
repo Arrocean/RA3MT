@@ -46,7 +46,7 @@ public sealed class SelectionActionFeature(string id, string action, bool carrie
             }
             catch (Exception ex)
             {
-                context.Host.Log($"{feature.Id} 失败: {ex.Message}");
+                context.Host.Log($"{feature.Id} 执行异常（{context.Version}，PID {context.Session.Pid}）\n{ex}");
                 return FeatureResult.Failure(ex.Message);
             }
         }

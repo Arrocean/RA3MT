@@ -147,6 +147,7 @@ public static class ActionChecks
         // mode; the stub resolves the live mouse itself.
         var spawnCases = RunSpawnGateCases(data);
         var speedCases = RunSpeedFeatureCases();
+        ActionFailureChecks.Run();
         Console.WriteLine($"PASS {count + 1} action-write cases: FINAL3 normal restore, effective-max heal, invalid floats and unsafe action refusal");
         Console.WriteLine($"PASS {spawnCases} spawn anchor-gate cases: MCV/reinforcement submit in mouse mode without any trainer-side anchor");
         Console.WriteLine($"PASS {speedCases} speed feature cases across six builds: shared restore, repeated writes, selection/mode changes and session isolation");

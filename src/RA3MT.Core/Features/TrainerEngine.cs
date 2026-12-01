@@ -475,13 +475,23 @@ public sealed class TrainerEngine : IDisposable
 
     public (bool ok, string msg) ExecuteAction(string featureId, string? arg = null)
     {
-        if (!Attached || _mem == null) return (false, "未附加");
-        if (_featureStates.TryGetValue(featureId, out var state))
+        if (!Attached || _mem is not { } memory) return (false, "未附加");
+        if (!_featureStates.TryGetValue(featureId, out var state))
+            return RunFeatureAction(featureId, arg);
+
+        try
         {
             var (ok, msg) = state.Execute(arg);
             return (ok, msg);
         }
-        return RunFeatureAction(featureId, arg);
+        catch (Exception ex)
+        {
+            // Both buttons and global hotkeys call this on the UI thread.
+            // A failed game read must be reported as an action failure there.
+            var gameAlive = memory.IsProcessAlive;
+            Log?.Invoke($"{featureId} 执行异常（{Game.Name} {Version}，PID {memory.Pid}，游戏{(gameAlive ? "仍在运行" : "已退出")}）\n{ex}");
+            return (false, gameAlive ? ex.Message : "游戏进程已退出，动作执行中断");
+        }
     }
 
     // ---------------------------------------------------------------------
